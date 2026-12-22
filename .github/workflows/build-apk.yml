@@ -39,23 +39,28 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Install Gradle 8.11.1
+        run: |
+          curl -fL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /opt
+          echo "/opt/gradle-8.11.1/bin" >> "$GITHUB_PATH"
+          /opt/gradle-8.11.1/bin/gradle --version
+
 
       - name: Run unit tests
         continue-on-error: true
         working-directory: extracted/android
-        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+        run: gradle testDebugUnitTest --no-daemon --stacktrace
 
       - name: Run lint
         continue-on-error: true
         working-directory: extracted/android
-        run: ./gradlew lintDebug --no-daemon --stacktrace
+        run: gradle lintDebug --no-daemon --stacktrace
 
       - name: Build APKs
         if: always()
         working-directory: extracted/android
-        run: ./gradlew assembleDebug assembleRelease assembleDebugAndroidTest --no-daemon --stacktrace
+        run: gradle assembleDebug assembleRelease assembleDebugAndroidTest --no-daemon --stacktrace
 
       - name: Upload APKs and reports
         if: always()
